@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台灣史互動年表 — Taiwan History Timeline</title>
+<meta name="description" content="從史前文化到現代，互動探索台灣歷史重要事件：時代與分類篩選、搜尋、年份範圍與事件詳情。">
+<style>
+:root{--bg:#f4f1ea;--paper:#fffdf8;--ink:#26221c;--muted:#776f60;--line:#e3dac8;--radius:14px;--shadow:0 4px 18px rgba(80,60,20,.09)}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:.4rem .9rem;transition:.15s}
+button:hover{transform:translateY(-1px)}button[aria-pressed="true"]{color:#fff}
+input[type=search]{border:1px solid var(--line);border-radius:999px;padding:.55rem 1rem;width:100%;background:#fff}
+header.top{background:linear-gradient(135deg,#274156,#3d7a6e 60%,#c98a4b);color:#fff;padding:1.4rem 1rem}
+header .wrap,main,footer{max-width:1060px;margin:auto}
+h1{margin:0;font-size:1.9rem;letter-spacing:.06em}h1 small{display:block;font-size:.8rem;font-weight:400;letter-spacing:.25em;opacity:.9}
+.sub{opacity:.95;max-width:46rem}
+main{padding:1rem}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:1rem;margin-bottom:1rem}
+.panel h2{margin:.1rem 0 .6rem;font-size:1.05rem}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;margin:.4rem 0}
+.chip .dot{display:inline-block;width:.65em;height:.65em;border-radius:50%;margin-right:.35em}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+label{font-size:.88rem;color:var(--muted);display:block}
+input[type=range]{width:100%;accent-color:#3d7a6e}
+.range-val{font-weight:700;color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.6rem}
+.stat{border:1px solid var(--line);border-radius:12px;padding:.6rem .8rem;background:#fff}
+.stat b{font-size:1.35rem}.stat .bar{height:8px;border-radius:999px;background:#eee5d2;overflow:hidden;margin-top:.35rem}
+.stat .bar>div{height:100%}
+.today{display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
+.today .big{font-size:1.25rem;font-weight:800}
+/* vertical timeline */
+.timeline{position:relative;margin:1rem 0 0;padding-left:2.2rem}
+.timeline::before{content:"";position:absolute;left:.85rem;top:0;bottom:0;width:4px;border-radius:4px;background:linear-gradient(#a67c52,#c0392b,#2e6f8e,#7d5ba6,#3d7a6e,#c98a4b)}
+.era-head{position:relative;margin:1.4rem 0 .4rem;font-size:1.15rem;font-weight:800}
+.era-head::before{content:"";position:absolute;left:-1.72rem;top:.35rem;width:16px;height:16px;border-radius:50%;background:var(--c,#888);border:3px solid #fff;box-shadow:0 0 0 2px var(--c,#888)}
+.event{position:relative;background:#fff;border:1px solid var(--line);border-left:5px solid var(--c,#888);border-radius:12px;padding:.7rem .95rem;margin:.55rem 0;cursor:pointer;text-align:left;width:100%;display:block}
+.event::before{content:"";position:absolute;left:-1.62rem;top:1.05rem;width:12px;height:12px;border-radius:50%;background:var(--c,#888);border:2px solid #fff}
+.event:hover{box-shadow:var(--shadow)}
+.event .year{font-weight:800;color:var(--c,#555);font-size:1.05rem}
+.event .title{font-weight:700;font-size:1.05rem;margin-left:.4rem}
+.tags{font-size:.78rem;color:var(--muted)}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:.02rem .55rem;margin-right:.3rem;background:var(--paper)}
+.event p{margin:.3rem 0 0;color:#4a4438;font-size:.94rem}
+.empty{text-align:center;color:var(--muted);padding:2rem 1rem}
+/* modal */
+.modal-back{position:fixed;inset:0;background:rgba(30,25,18,.55);display:none;align-items:center;justify-content:center;padding:1rem;z-index:60}
+.modal-back.open{display:flex}
+.modal{background:var(--paper);border-radius:18px;max-width:560px;width:100%;padding:1.4rem;box-shadow:0 18px 50px rgba(0,0,0,.3);border-top:8px solid var(--c,#888)}
+.modal h3{margin:.2rem 0;font-size:1.45rem}.modal .year{font-size:1.1rem;font-weight:800;color:var(--c,#555)}
+footer{padding:0 1rem 2rem;color:var(--muted);font-size:.88rem}
+@media(max-width:680px){.controls{grid-template-columns:1fr}h1{font-size:1.5rem}.timeline{padding-left:1.7rem}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>🏝️ 台灣史互動年表<small>TAIWAN HISTORY TIMELINE</small></h1>
+  <p class="sub">從大坌坑文化到今日，沿著時間軸走一遍這座島嶼的故事。用時代與分類篩選、搜尋關鍵字，或拖動年份範圍，點任一事件看詳情。</p>
+</div></header>
+
+<main>
+  <section class="panel today" aria-label="歷史上的今天">
+    <div style="flex:1 1 280px">
+      <div class="tags" id="todayLabel">📅 歷史上的今天</div>
+      <div class="big" id="todayTitle">載入中…</div>
+      <div id="todayDesc" class="tags"></div>
+    </div>
+    <div>
+      <button type="button" id="todayBtn">查看詳情</button>
+      <button type="button" id="randomBtn">🎲 隨機事件</button>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="篩選">
+    <h2>🔎 篩選與搜尋</h2>
+    <div class="chips" id="eraChips" role="group" aria-label="時代篩選"></div>
+    <div class="chips" id="catChips" role="group" aria-label="分類篩選"></div>
+    <div class="controls">
+      <div><label for="searchInput">關鍵字搜尋（標題／說明／地點）</label>
+        <input type="search" id="searchInput" placeholder="例：地震、開港、霧社、選舉…"></div>
+      <div>
+        <label>年份範圍：<span class="range-val" id="rangeLabel"></span></label>
+        <label for="fromYear">起始年</label><input type="range" id="fromYear" step="10">
+        <label for="toYear">結束年</label><input type="range" id="toYear" step="10">
+      </div>
+    </div>
+    <p class="tags" id="resultCount" role="status"></p>
+    <button type="button" id="resetBtn">↺ 清除全部篩選</button>
+  </section>
+
+  <section class="panel" aria-label="各時代統計">
+    <h2>📊 各時代事件數</h2>
+    <div class="stats" id="eraStats"></div>
+  </section>
+
+  <section aria-label="年表">
+    <div class="timeline" id="timeline"></div>
+    <div class="empty" id="emptyState" style="display:none">找不到符合條件的事件，試著放寬年份範圍或清除篩選。</div>
+  </section>
+</main>
+
+<div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal" id="modalCard">
+    <div class="year" id="modalYear"></div>
+    <h3 id="modalTitle"></h3>
+    <div class="tags" id="modalTags"></div>
+    <p id="modalDesc"></p>
+    <p class="tags" id="modalLoc"></p>
+    <button type="button" id="modalClose">關閉</button>
+  </div>
+</div>
+
+<footer>
+  <p><strong>免責聲明：</strong>本年表為教育與資訊用途，事件摘要經過簡化，年代與細節請以學術研究與官方資料（如國史館、中央研究院、文化部臺灣大百科）為準。涉及不同立場的敏感事件，本站力求中立、僅陳述廣為接受的基本史實；如發現錯誤，歡迎對照權威來源查證。</p>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var ERAS=[
+ {id:'prehistoric',name:'史前／原住民',color:'#a67c52',span:'約公元前5000年–1624年'},
+ {id:'dutch',name:'荷西時期',color:'#c0392b',span:'1624–1662'},
+ {id:'zheng',name:'明鄭時期',color:'#2e6f8e',span:'1661–1683'},
+ {id:'qing',name:'清領時期',color:'#7d5ba6',span:'1683–1895'},
+ {id:'japanese',name:'日治時期',color:'#3d7a6e',span:'1895–1945'},
+ {id:'modern',name:'戰後／現代',color:'#c98a4b',span:'1945–至今'}
+];
+var CATEGORIES=['政治','經濟','社會','文化','災害'];
+// [year, month(0=unknown), day, title, eraIndex, category, location, description]
+var RAW=[
+[-5000,0,0,'大坌坑文化',0,'文化','新北八里','台灣已知最早的新石器時代文化之一，出土粗繩紋陶器，居民以漁獵、採集與早期農耕維生，顯示台灣史前文明的開端。'],
+[-1200,0,0,'卑南文化',0,'文化','台東卑南','東部重要史前文化，以大型石板棺群與精緻玉器聞名，社會組織已相當複雜，卑南遺址是台灣規模最大的史前聚落遺址之一。'],
+[-800,0,0,'圓山文化',0,'文化','台北圓山','北部新石器時代晚期文化，居民居住於貝塚堆積的台地，陶器與石器製作進步，反映定居聚落的發展。'],
+[800,0,0,'十三行文化',0,'文化','新北八里','鐵器時代文化，掌握煉鐵技術並與海外貿易往來，出土金飾與玻璃珠，顯示台灣與東南亞海上網絡的連結。'],
+[1544,0,0,'「福爾摩沙」之名出現',0,'文化','台灣外海','葡萄牙水手航經台灣時驚嘆其美麗，稱之為「Ilha Formosa」（美麗之島），此名此後廣為西方地圖採用。'],
+[1603,0,0,'陳第《東番記》',0,'文化','西南沿海','明代將領陳第隨軍來台，寫下《東番記》記錄平埔族群的生活樣貌，是漢人對台灣原住民最早的系統性記述之一。'],
+[1624,0,0,'荷蘭東印度公司建熱蘭遮城',1,'政治','台南安平','荷蘭東印度公司在大員（今台南安平）建立據點並興建熱蘭遮城，台灣成為荷蘭在東亞貿易網絡的一環。'],
+[1626,0,0,'西班牙占領北台灣',1,'政治','基隆、淡水','西班牙人占領基隆與淡水，建立聖薩爾瓦多城與聖多明哥城，與南部的荷蘭勢力形成南北對峙。'],
+[1628,0,0,'濱田彌兵衛事件',1,'政治','台南大員','日本商人濱田彌兵衛與荷蘭當局因貿易糾紛爆發衝突並劫持荷蘭長官，凸顯大員作為國際貿易港的競爭激烈。'],
+[1634,0,0,'鹿皮與蔗糖貿易興盛',1,'經濟','台南平原','荷蘭當局推動稻米、蔗糖種植並大量出口鹿皮至日本，台灣農產品首度大規模進入國際市場。'],
+[1642,0,0,'荷蘭驅逐西班牙勢力',1,'政治','基隆','荷蘭艦隊攻下基隆的西班牙堡壘，西班牙退出台灣，荷蘭成為全島主要外來勢力。'],
+[1643,0,0,'西拉雅新港文書',1,'文化','台南新港社','荷蘭傳教士以羅馬字母拼寫西拉雅語，留下「新港文書」，是台灣原住民語言最早的文字記錄之一。'],
+[1652,0,0,'郭懷一事件',1,'社會','台南','漢人農民郭懷一率眾反抗荷蘭統治與重稅，遭鎮壓，反映殖民統治下漢人移民與當局的緊張關係。'],
+[1661,4,30,'鄭成功率軍登陸台灣',2,'政治','台南鹿耳門','明延平郡王鄭成功率艦隊自鹿耳門登陸，圍攻荷蘭據點，開啟明鄭政權在台灣的統治。'],
+[1662,2,1,'荷蘭投降，明鄭建立',2,'政治','台南','荷蘭長官揆一簽署投降條約退出台灣；鄭成功以台灣為反清復明基地，設置承天府與地方行政制度。'],
+[1665,0,0,'屯田與糖業發展',2,'經濟','南部平原','明鄭推行屯田制度，軍隊寓兵於農，並發展蔗糖生產與對日貿易，奠定南部農業基礎。'],
+[1666,0,0,'陳永華建置制度',2,'政治','台南','參軍陳永華輔佐鄭經，推動文教、科舉與行政制度，台灣的漢人社會秩序逐步成形。'],
+[1674,0,0,'鄭經西征參與三藩之亂',2,'政治','福建沿海','鄭經趁清廷三藩之亂率軍西征福建，一度占領沿海數府，後因戰局逆轉退回台灣。'],
+[1681,0,0,'鄭經逝世',2,'政治','台南','鄭經病逝，繼承問題引發內部紛爭，明鄭政權實力衰弱，為兩年後清軍攻台埋下伏筆。'],
+[1683,7,0,'施琅攻台，清領開始',3,'政治','澎湖、台南','清將施琅於澎湖海戰擊敗明鄭水師，鄭克塽投降，台灣納入清朝版圖，結束明鄭二十二年統治。'],
+[1684,0,0,'設立台灣府',3,'政治','台南','清廷設台灣府隸屬福建省，下轄台灣、鳳山、諸羅三縣，開啟清領時期兩百餘年的行政架構。'],
+[1721,0,0,'朱一貴事件',3,'社會','高雄、台南','鴨母王朱一貴率眾起事，一度攻占府城，是清領前期規模最大的民變，反映移民社會的矛盾。'],
+[1731,0,0,'大甲西社事件',3,'社會','台中大甲','平埔族大甲西社因勞役與壓迫起事反抗清廷，事後清廷調整原住民政策，劃定漢番界線。'],
+[1786,11,0,'林爽文事件',3,'社會','台中、彰化','天地會領袖林爽文起事，戰火遍及中北部，清廷調派福康安率大軍平定，是清代台灣規模最大的民變。'],
+[1809,0,0,'海盜蔡牽之亂',3,'社會','台灣海峽','海上武裝集團首領蔡牽多次攻擾台灣沿海，清廷加強海防，最終蔡牽於海上自盡身亡。'],
+[1858,6,0,'天津條約與台灣開港',3,'經濟','淡水、安平','第二次鴉片戰爭後簽訂《天津條約》，淡水、安平被列為通商口岸，台灣被捲入國際貿易體系。'],
+[1862,0,0,'淡水正式開港',3,'經濟','淡水','淡水開港通商，茶葉、樟腦大量出口，北部經濟重心逐漸由南部轉移，大稻埕因茶業興起。'],
+[1867,0,0,'羅妹號事件',3,'政治','屏東恆春','美國商船羅妹號在恆春外海沉沒，船員遭原住民殺害，引發美國出兵與清廷加強台灣南部治理的討論。'],
+[1872,3,0,'馬偕抵台傳教行醫',3,'文化','淡水','加拿大傳教士馬偕（George Leslie Mackay）抵達淡水，設立教會、醫院與學校，對北台灣醫療教育影響深遠。'],
+[1874,5,0,'牡丹社事件',3,'政治','屏東牡丹','琉球船民在恆春遭原住民殺害，日本以此為由出兵台灣，清廷賠款並加強「開山撫番」建設。'],
+[1875,0,0,'沈葆楨開山撫番',3,'政治','全台山區','欽差大臣沈葆楨推動開山撫番，修築橫貫山區道路、招募移民，並解除渡台禁令。'],
+[1884,0,0,'清法戰爭波及台灣',3,'政治','基隆、淡水','清法戰爭期間法軍攻打基隆、封鎖台灣海峽，劉銘傳率軍守衛淡水（滬尾之役），戰後清廷決意強化台灣防務。'],
+[1885,0,0,'台灣建省',3,'政治','台北','清廷宣布台灣建省，劉銘傳為首任巡撫，推動鐵路、電報、郵政等近代化建設，省會設於台北。'],
+[1887,0,0,'劉銘傳新政',3,'經濟','台北','劉銘傳推行清賦、興辦實業與新式教育，並設立電報局與郵政，台灣近代化建設加速。'],
+[1891,0,0,'基隆至台北鐵路通車',3,'經濟','基隆—台北','台灣第一條鐵路基隆至台北段通車，是清末自強運動在台的重要成果。'],
+[1894,0,0,'甲午戰爭爆發',3,'政治','朝鮮、黃海','清日甲午戰爭爆發，清軍節節敗退，台灣命運成為戰後和談的籌碼。'],
+[1895,4,17,'馬關條約割讓台灣',4,'政治','日本馬關','《馬關條約》簽訂，清廷將台灣與澎湖割讓給日本，台灣進入日治時期五十年。'],
+[1895,5,25,'台灣民主國與乙未戰爭',4,'政治','台北、台南','台灣士紳成立台灣民主國抵抗接收，日軍南下征戰，義軍與民眾在多地抵抗，史稱乙未戰爭。'],
+[1898,0,0,'兒玉源太郎與後藤新平',4,'政治','台北','兒玉源太郎出任總督、後藤新平任民政長官，推行土地調查、戶口普查與衛生建設，奠定殖民統治基礎。'],
+[1908,0,0,'縱貫鐵路全線通車',4,'經濟','基隆—高雄','基隆至高雄的縱貫鐵路全線通車，串聯南北，大幅改變台灣的交通與經濟格局。'],
+[1912,0,0,'阿里山鐵路通車',4,'經濟','嘉義阿里山','為運輸阿里山林木而建的森林鐵路通車，後來成為著名觀光路線，見證林業開發歷史。'],
+[1915,8,0,'西來庵事件（噍吧哖事件）',4,'社會','台南玉井','余清芳等人以宗教為號召起事抗日，遭日軍大規模鎮壓，是日治時期規模最大的武裝抗日事件。'],
+[1920,0,0,'地方制度改革設州廳',4,'政治','全台','總督府實施地方制度改革，設置台北、新竹、台中、台南、高雄五州與花蓮、台東二廳，行政區劃趨於完備。'],
+[1921,10,17,'台灣文化協會成立',4,'文化','台北','蔣渭水等人成立台灣文化協會，推動文化啟蒙、演講與出版，是台灣社會運動的重要起點。'],
+[1921,0,0,'台灣議會設置請願運動',4,'政治','東京、台北','林獻堂等人發起台灣議會設置請願運動，多次赴東京請願，爭取台灣人的政治參與權。'],
+[1925,0,0,'二林事件',4,'社會','彰化二林','蔗農因糖廠收購價格糾紛與警察衝突，引發農民運動風潮，反映殖民經濟下的農民處境。'],
+[1927,0,0,'台灣民眾黨成立',4,'政治','台中','蔣渭水等人成立台灣民眾黨，是台灣第一個現代政黨，後因內部分歧與總督府壓力於1931年被解散。'],
+[1930,10,27,'霧社事件',4,'社會','南投霧社','賽德克族人莫那·魯道率族人起事反抗日本統治，總督府出動軍警鎮壓，事件震撼台灣社會。'],
+[1935,0,0,'台灣博覽會',4,'文化','台北','為紀念始政四十週年舉辦台灣博覽會，展示殖民建設成果，也留下大量近代建築與影像記錄。'],
+[1937,0,0,'皇民化運動推行',4,'文化','全台','中日戰爭爆發後，總督府推行皇民化運動，推廣日語、改姓名與神社參拜，試圖同化台灣人。'],
+[1942,0,0,'台灣人志願兵制度',4,'社會','全台','日本實施台灣人志願兵制度，許多台灣青年被徵召或志願從軍，戰爭動員深入台灣社會。'],
+[1945,10,25,'台灣光復',5,'政治','台北','第二次世界大戰結束，日本投降，中華民國政府接收台灣，10月25日訂為台灣光復節。'],
+[1947,2,28,'二二八事件',5,'社會','台北、全台','查緝私菸衝突引發民眾抗議，隨後政府派兵鎮壓，造成大量傷亡，是台灣戰後歷史的重大傷痕，後訂2月28日為和平紀念日。'],
+[1949,5,20,'台灣實施戒嚴',5,'政治','全台','政府宣布台灣地區實施戒嚴，限制言論、集會與出版自由，戒嚴體制長達三十八年。'],
+[1949,12,7,'中華民國政府遷台',5,'政治','台北','國共內戰後，中華民國政府遷至台北，大量軍民隨之來台，台灣人口與社會結構大幅改變。'],
+[1950,0,0,'韓戰爆發與美援',5,'政治','台灣海峽','韓戰爆發後美國派遣第七艦隊巡防台灣海峽並提供援助，台灣安全情勢趨穩，經濟逐步復甦。'],
+[1953,0,0,'耕者有其田',5,'經濟','全台農村','土地改革第三階段「耕者有其田」實施，地主土地放領給佃農，改變農村社會結構並釋放資金投入工業。'],
+[1954,12,0,'中美共同防禦條約',5,'政治','華盛頓','中華民國與美國簽訂共同防禦條約，美國承諾協防台灣與澎湖，冷戰格局下台灣地位確立。'],
+[1958,8,23,'八二三炮戰',5,'政治','金門','解放軍炮擊金門四十四天，國軍堅守並補給成功，台海局勢一度高度緊張。'],
+[1966,0,0,'高雄加工出口區成立',5,'經濟','高雄','全球首創的加工出口區在高雄設立，吸引外資設廠，台灣出口導向工業化加速，創造大量就業。'],
+[1968,0,0,'九年國民教育實施',5,'文化','全台','國民教育延長為九年，國中免試入學，提升整體教育水準，為經濟發展儲備人力。'],
+[1971,10,25,'退出聯合國',5,'政治','紐約','聯合國大會通過第2758號決議，中華民國代表權被中華人民共和國取代，中華民國退出聯合國。'],
+[1972,9,0,'中日斷交',5,'政治','東京、台北','日本與中華人民共和國建交並與中華民國斷交，台日關係轉為非官方的實務往來。'],
+[1979,1,1,'中美斷交生效',5,'政治','華盛頓、台北','美國與中華人民共和國建交、與中華民國斷交，美國國會隨後通過《台灣關係法》維持實質關係。'],
+[1979,12,10,'美麗島事件',5,'社會','高雄','黨外人士在高雄舉行人權日集會與軍警衝突，多名領袖被捕受審，事件成為台灣民主運動的重要轉捩點。'],
+[1980,12,0,'新竹科學工業園區成立',5,'經濟','新竹','新竹科學園區設立，半導體與高科技產業群聚發展，奠定台灣科技產業的國際地位。'],
+[1986,9,28,'民主進步黨成立',5,'政治','台北圓山','黨外人士宣布成立民主進步黨，突破黨禁，台灣政黨政治邁向多元競爭。'],
+[1987,7,15,'解除戒嚴',5,'政治','全台','蔣經國總統宣布解除長達三十八年的戒嚴，言論、集會與新聞自由逐步開放，民主化加速。'],
+[1988,1,13,'蔣經國逝世，李登輝繼任',5,'政治','台北','蔣經國總統逝世，副總統李登輝繼任，成為首位台灣出生的總統，開啟本土化與民主改革進程。'],
+[1990,3,0,'野百合學運',5,'社會','台北中正紀念堂','大學生發起野百合學運，要求解散國民大會、廢除臨時條款，推動國會全面改選與民主改革。'],
+[1991,5,1,'終止動員戡亂時期',5,'政治','台北','政府宣布終止動員戡亂時期，廢除臨時條款，憲政體制回歸常態，兩岸關係進入新階段。'],
+[1992,12,0,'立法委員全面改選',5,'政治','全台','第二屆立法委員選舉舉行，資深立委全數退職，國會全面改選完成，民主代表性大幅提升。'],
+[1995,3,1,'全民健康保險開辦',5,'社會','全台','全民健保正式實施，幾乎全體國民納入醫療保障，成為台灣重要的社會福利制度。'],
+[1996,3,23,'首次總統直接選舉',5,'政治','全台','台灣舉行首次總統、副總統直接選舉，李登輝當選連任，民主化進程達到重要里程碑。'],
+[1996,3,0,'台海飛彈危機',5,'政治','台灣海峽','首次總統直選前夕，解放軍在台海進行飛彈試射與演習，美國派遣航艦戰鬥群，局勢一度緊張。'],
+[1999,9,21,'九二一地震',5,'災害','南投集集','芮氏規模7.3強震重創中部，造成兩千四百餘人罹難，災後重建與防災體系全面檢討，9月21日訂為國家防災日。'],
+[2000,3,18,'首次政黨輪替',5,'政治','全台','民進黨候選人陳水扁當選總統，結束國民黨五十五年執政，台灣完成首次政黨輪替。'],
+[2003,4,0,'SARS疫情',5,'災害','台北、全台','嚴重急性呼吸道症候群（SARS）疫情爆發，和平醫院封院，疫情造成數十人死亡，促成防疫體系改革。'],
+[2007,1,5,'台灣高鐵通車',5,'經濟','台北—高雄','台灣高速鐵路通車，台北至高雄最快約九十六分鐘，西部走廊形成一日生活圈。'],
+[2008,3,22,'二次政黨輪替',5,'政治','全台','國民黨候選人馬英九當選總統，台灣完成第二次政黨輪替，兩岸交流隨後擴大。'],
+[2009,8,8,'莫拉克風災（八八水災）',5,'災害','南部、東部','莫拉克颱風帶來破紀錄雨量，南部嚴重淹水與土石流，小林村遭掩埋，造成重大傷亡。'],
+[2010,6,29,'兩岸經濟合作架構協議簽署',5,'經濟','重慶','海峽兩岸簽署ECFA，逐步降低關稅與貿易障礙，兩岸經貿往來制度化。'],
+[2014,3,18,'太陽花學運',5,'社會','台北立法院','學生與公民團體占領立法院，抗議服貿協議審查程序，運動持續二十四天，影響台灣政治與兩岸政策討論。'],
+[2016,1,16,'三次政黨輪替',5,'政治','全台','民進黨候選人蔡英文當選總統，成為台灣首位女性總統，民進黨同時取得立法院多數。'],
+[2019,5,24,'同性婚姻法制化',5,'社會','全台','《司法院釋字第七四八號解釋施行法》生效，台灣成為亞洲第一個同性婚姻合法化的地方。'],
+[2020,1,21,'COVID-19疫情與防疫',5,'災害','全台','台灣出現首例COVID-19確診，政府實施邊境管制、口罩實名制等措施，防疫經驗受到國際關注。'],
+[2021,4,2,'太魯閣號事故',5,'災害','花蓮秀林','台鐵太魯閣號列車在清水隧道口撞上滑落邊坡的工程車，造成四十九人罹難，引發鐵道安全改革。'],
+[2024,1,13,'2024總統大選',5,'政治','全台','民進黨候選人賴清德當選總統，立法院形成三黨不過半格局，台灣民主選舉再次受到國際矚目。'],
+[2024,4,3,'花蓮強震',5,'災害','花蓮','花蓮外海發生規模7.2地震，為九二一以來最大地震，造成傷亡與建築損壞，太魯閣園區嚴重受創。']
+];
+var EVENTS=RAW.map(function(r,i){return{id:'ev'+i,year:r[0],month:r[1],day:r[2],title:r[3],era:ERAS[r[4]].id,eraName:ERAS[r[4]].name,cat:r[5],loc:r[6],desc:r[7]};})
+  .sort(function(a,b){return a.year-b.year||a.month-b.month||a.day-b.day;});
+var MIN_YEAR=Math.min.apply(null,EVENTS.map(function(e){return e.year;}));
+var MAX_YEAR=Math.max.apply(null,EVENTS.map(function(e){return e.year;}));
+var state={era:'全部',cat:'全部',query:'',from:MIN_YEAR,to:MAX_YEAR,selectedId:null};
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function eraOf(e){return ERAS.find(function(x){return x.id===e.era;});}
+function fmtYear(y){return y<0?'約公元前'+Math.abs(y)+'年':y+'年';}
+function fmtDate(e){var s=fmtYear(e.year);if(e.month)s+=e.month+'月';if(e.month&&e.day)s+=e.day+'日';return s;}
+function filterEvents(){
+  var q=state.query.trim().toLowerCase();
+  return EVENTS.filter(function(e){
+    if(state.era!=='全部'&&e.era!==state.era)return false;
+    if(state.cat!=='全部'&&e.cat!==state.cat)return false;
+    if(e.year<state.from||e.year>state.to)return false;
+    if(q&&(e.title+' '+e.desc+' '+e.loc+' '+e.eraName+' '+e.cat).toLowerCase().indexOf(q)<0)return false;
+    return true;
+  });
+}
+function statsPerEra(){
+  return ERAS.map(function(era){return{era:era.id,name:era.name,color:era.color,
+    count:EVENTS.filter(function(e){return e.era===era.id;}).length};});
+}
+function seededPick(seedStr,arr){
+  var h=0;for(var i=0;i<seedStr.length;i++)h=(h*31+seedStr.charCodeAt(i))>>>0;
+  return arr[h%arr.length];
+}
+function todayEvent(date){
+  date=date||new Date();
+  var m=date.getMonth()+1,d=date.getDate();
+  var match=EVENTS.filter(function(e){return e.month===m&&e.day===d;});
+  if(match.length)return{event:match[0],isToday:true};
+  var key=date.getFullYear()+'-'+m+'-'+d;
+  return{event:seededPick(key,EVENTS),isToday:false};
+}
+function randomEvent(rng){
+  var r=rng?rng():Math.random();
+  return EVENTS[Math.floor(r*EVENTS.length)%EVENTS.length];
+}
+function selectEvent(id){
+  var e=EVENTS.find(function(x){return x.id===id;});if(!e)return null;
+  state.selectedId=id;
+  var era=eraOf(e);
+  $('modalCard').style.setProperty('--c',era.color);
+  $('modalYear').textContent=fmtDate(e);
+  $('modalTitle').textContent=e.title;
+  $('modalTags').innerHTML='<span class="tag">'+esc(e.eraName)+'（'+esc(era.span)+'）</span><span class="tag">'+esc(e.cat)+'</span>';
+  $('modalDesc').textContent=e.desc;
+  $('modalLoc').textContent='📍 地點：'+e.loc;
+  $('modalBack').classList.add('open');
+  return e;
+}
+function closeModal(){$('modalBack').classList.remove('open');state.selectedId=null;}
+function renderChips(){
+  $('eraChips').innerHTML='<button type="button" data-era="全部" aria-pressed="'+(state.era==='全部')+'"'+(state.era==='全部'?' style="background:#555"':'')+'>全部時代</button>'+
+    ERAS.map(function(era){
+      var on=state.era===era.id;
+      return '<button type="button" data-era="'+era.id+'" aria-pressed="'+on+'"'+(on?' style="background:'+era.color+'"':'')+'><span class="dot" style="background:'+era.color+'"></span>'+era.name+'</button>';
+    }).join('');
+  $('catChips').innerHTML=['全部'].concat(CATEGORIES).map(function(c){
+    var on=state.cat===c;
+    return '<button type="button" data-cat="'+c+'" aria-pressed="'+on+'"'+(on?' style="background:#3d7a6e"':'')+'>'+(c==='全部'?'全部分類':c)+'</button>';
+  }).join('');
+}
+function renderStats(){
+  var stats=statsPerEra(),max=Math.max.apply(null,stats.map(function(s){return s.count;}));
+  $('eraStats').innerHTML=stats.map(function(s){
+    return '<div class="stat" data-stat="'+s.era+'"><div>'+esc(s.name)+'</div><b>'+s.count+'</b> 件'+
+      '<div class="bar"><div style="width:'+Math.round(s.count/max*100)+'%;background:'+s.color+'"></div></div></div>';
+  }).join('');
+}
+function renderTimeline(){
+  var list=filterEvents(),html='',lastEra=null;
+  list.forEach(function(e){
+    var era=eraOf(e);
+    if(e.era!==lastEra){lastEra=e.era;
+      html+='<div class="era-head" style="--c:'+era.color+'">'+esc(era.name)+' <span class="tags">'+esc(era.span)+'</span></div>';}
+    html+='<button type="button" class="event" data-event="'+e.id+'" style="--c:'+era.color+'">'+
+      '<span class="year">'+fmtDate(e)+'</span><span class="title">'+esc(e.title)+'</span>'+
+      '<div class="tags"><span class="tag">'+esc(e.cat)+'</span><span class="tag">📍 '+esc(e.loc)+'</span></div>'+
+      '<p>'+esc(e.desc)+'</p></button>';
+  });
+  $('timeline').innerHTML=html;
+  $('emptyState').style.display=list.length?'none':'block';
+  $('resultCount').textContent='顯示 '+list.length+' / '+EVENTS.length+' 件事件';
+  $('rangeLabel').textContent=fmtYear(state.from)+' ～ '+fmtYear(state.to);
+}
+function renderToday(){
+  var t=todayEvent(),e=t.event,era=eraOf(e);
+  $('todayLabel').textContent=t.isToday?'📅 歷史上的今天':'📅 今日精選（今天沒有對應日期的事件，隨機推薦一件）';
+  $('todayTitle').textContent=fmtDate(e)+' · '+e.title;
+  $('todayTitle').style.color=era.color;
+  $('todayDesc').textContent=e.desc;
+  $('todayBtn').setAttribute('data-today-id',e.id);
+}
+function render(){renderChips();renderStats();renderTimeline();renderToday();}
+function resetFilters(){
+  state.era='全部';state.cat='全部';state.query='';state.from=MIN_YEAR;state.to=MAX_YEAR;
+  $('searchInput').value='';$('fromYear').value=MIN_YEAR;$('toYear').value=MAX_YEAR;render();
+}
+/* init sliders */
+['fromYear','toYear'].forEach(function(id){var el=$(id);el.min=MIN_YEAR;el.max=MAX_YEAR;});
+$('fromYear').value=MIN_YEAR;$('toYear').value=MAX_YEAR;
+$('fromYear').addEventListener('input',function(){state.from=Math.min(parseInt(this.value,10),state.to);renderTimeline();});
+$('toYear').addEventListener('input',function(){state.to=Math.max(parseInt(this.value,10),state.from);renderTimeline();});
+$('searchInput').addEventListener('input',function(){state.query=this.value;renderTimeline();});
+$('resetBtn').addEventListener('click',resetFilters);
+$('modalClose').addEventListener('click',closeModal);
+$('modalBack').addEventListener('click',function(e){if(e.target===this)closeModal();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
+$('todayBtn').addEventListener('click',function(){selectEvent(this.getAttribute('data-today-id'));});
+$('randomBtn').addEventListener('click',function(){selectEvent(randomEvent().id);});
+document.addEventListener('click',function(e){
+  var eraBtn=e.target.closest('[data-era]');
+  if(eraBtn){state.era=eraBtn.getAttribute('data-era');renderChips();renderTimeline();return;}
+  var catBtn=e.target.closest('[data-cat]');
+  if(catBtn){state.cat=catBtn.getAttribute('data-cat');renderChips();renderTimeline();return;}
+  var ev=e.target.closest('[data-event]');
+  if(ev)selectEvent(ev.getAttribute('data-event'));
+});
+render();
+window.__app={events:EVENTS,eras:ERAS,categories:CATEGORIES,state:state,filterEvents:filterEvents,
+  statsPerEra:statsPerEra,todayEvent:todayEvent,randomEvent:randomEvent,selectEvent:selectEvent,
+  closeModal:closeModal,resetFilters:resetFilters,fmtYear:fmtYear,fmtDate:fmtDate,render:render,
+  minYear:MIN_YEAR,maxYear:MAX_YEAR};
+})();
+</script>
+</body>
+</html>
